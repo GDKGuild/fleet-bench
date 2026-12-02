@@ -1,0 +1,24 @@
+[Unit]
+Description=Fleet Bench Control Plane
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fleet-bench
+Group=fleet-bench
+WorkingDirectory=/opt/fleet-bench/control-plane
+EnvironmentFile=/etc/fleet-bench/control-plane.env
+ExecStart=/opt/fleet-bench/control-plane/ControlPlane
+Restart=on-failure
+RestartSec=3
+RuntimeDirectory=fleet-bench
+RuntimeDirectoryMode=0750
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/fleet-bench /run/fleet-bench
+
+[Install]
+WantedBy=multi-user.target

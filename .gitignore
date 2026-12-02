@@ -1,0 +1,20 @@
+# Build outputs
+bin/
+obj/
+target/
+
+# Runtime state
+*.db
+*.db-*
+*.sock
+
+# Editor / OS junk
+.vs/
+.idea/
+*.user
+*.suo
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

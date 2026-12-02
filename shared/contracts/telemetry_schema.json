@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fleet Bench agent telemetry",
+  "type": "object",
+  "required": ["agent_os", "agent_runtime", "run_type"],
+  "properties": {
+    "machine_id": { "type": ["string", "null"] },
+    "run_id": { "type": ["integer", "null"] },
+    "serial_number": { "type": ["string", "null"] },
+    "board_serial": { "type": ["string", "null"] },
+    "hardware_fingerprint": { "type": ["string", "null"] },
+    "product_uuid": { "type": ["string", "null"] },
+    "mac_address": { "type": ["string", "null"] },
+    "hostname": { "type": ["string", "null"] },
+    "ip_address": { "type": ["string", "null"] },
+    "agent_os": { "type": "string", "examples": ["linux-pxe", "windows"] },
+    "agent_runtime": { "type": "string", "examples": ["agent-linux-rs", "agent-win-cs"] },
+    "run_type": { "type": "string", "enum": ["STRESS", "INVENTORY_ONLY"] },
+    "smbios": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/smbios" }] },
+    "bench_metrics": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/benchMetrics" }] },
+    "telemetry_series": {
+      "type": ["array", "null"],
+      "items": { "$ref": "#/$defs/sample" }
+    }
+  },
+  "$defs": {
+    "smbios": {
+      "type": "object",
+      "properties": {
+        "manufacturer": { "type": ["string", "null"] },
+        "model": { "type": ["string", "null"] },
+        "cpu_model": { "type": ["string", "null"] },
+        "ram_total_gb": { "type": ["number", "null"] },
+        "bios_version": { "type": ["string", "null"] },
+        "motherboard": { "type": ["string", "null"] },
+        "ram_slots_json": { "type": ["string", "null"] },
+        "storage_json": { "type": ["string", "null"] },
+        "nics_json": { "type": ["string", "null"] },
+        "os_license_info": { "type": ["string", "null"] }
+      }
+    },
+    "benchMetrics": {
+      "type": "object",
+      "required": ["power_telemetry_available"],
+      "properties": {
+        "workload_isa": { "type": ["string", "null"], "enum": ["AVX2_FMA", "AVX", "SSE2", null] },
+        "duration_sec": { "type": "integer", "minimum": 0 },
+        "steady_window_sec": { "type": "integer", "minimum": 0 },
+        "peak_temp_c": { "type": ["number", "null"] },
+        "steady_temp_c": { "type": ["number", "null"] },
+        "tj_max_c": { "type": ["number", "null"] },
+        "ambient_c": { "type": ["number", "null"] },
+        "ambient_source": {
+          "type": ["string", "null"],
+          "enum": ["usb_sensor", "manual_override", "default_fallback", null]
+        },
+        "power_telemetry_available": { "type": "boolean" },
+        "sustained_power_w": { "type": ["number", "null"] },
+        "pl1_power_limit_w": { "type": ["number", "null"] },
+        "thermal_resistance_kw": { "type": ["number", "null"] },
+        "cooler_capacity_w": { "type": ["number", "null"] }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "required": ["t_sec", "temp_c"],
+      "properties": {
+        "t_sec": { "type": "integer", "minimum": 0 },
+        "temp_c": { "type": "number" },
+        "power_w": { "type": ["number", "null"] }
+      }
+    }
+  }
+}

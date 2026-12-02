@@ -1,0 +1,168 @@
+{
+  "title": "Fleet Bench agent WebSocket protocol",
+  "endpoint": "WS /ws/agent",
+  "authentication": "Authorization: Bearer <token>; the control plane maps the token to a machine id",
+  "direction": "Agent connects outbound; control plane sends commands as JSON text frames",
+  "commands": {
+    "START_BENCH": {
+      "type": "object",
+      "required": ["type", "runId", "runType", "durationSec"],
+      "properties": {
+        "type": { "const": "START_BENCH" },
+        "runId": { "type": "integer" },
+        "runType": { "type": "string", "enum": ["STRESS", "INVENTORY_ONLY"] },
+        "durationSec": { "type": "integer", "minimum": 1 },
+        "steadyWindowSec": { "type": "integer", "minimum": 0, "description": "Must not exceed durationSec." },
+        "ambientC": { "type": "number" },
+        "ambientSource": {
+          "type": "string",
+          "enum": ["usb_sensor", "manual_override", "default_fallback"]
+        }
+      },
+      "example": {
+        "type": "START_BENCH",
+        "runId": 12,
+        "runType": "STRESS",
+        "durationSec": 600,
+        "steadyWindowSec": 120,
+        "ambientC": 26.6,
+        "ambientSource": "manual_override"
+      }
+    },
+    "START_SHELL": {
+      "type": "object",
+      "required": ["type", "sessionId", "machineId"],
+      "properties": {
+        "type": { "const": "START_SHELL" },
+        "sessionId": { "type": "string", "minLength": 1 },
+        "machineId": { "type": "string", "minLength": 1 }
+      },
+      "example": {
+        "type": "START_SHELL",
+        "sessionId": "6f1c0f5e3d1b4e0c9a2b7d4e5f6a8b10",
+        "machineId": "01936a4e-8b20-7c4d-a120-9f8e1c4b2a10"
+      }
+    },
+    "SHELL_INPUT": {
+      "type": "object",
+      "required": ["type", "sessionId", "data"],
+      "properties": {
+        "type": { "const": "SHELL_INPUT" },
+        "sessionId": { "type": "string", "minLength": 1 },
+        "data": { "type": "string", "description": "Base64-encoded raw terminal bytes." }
+      },
+      "example": {
+        "type": "SHELL_INPUT",
+        "sessionId": "6f1c0f5e3d1b4e0c9a2b7d4e5f6a8b10",
+        "data": "bHMgLQxhCg=="
+      }
+    },
+    "SHELL_CLOSE": {
+      "type": "object",
+      "required": ["type", "sessionId"],
+      "properties": {
+        "type": { "const": "SHELL_CLOSE" },
+        "sessionId": { "type": "string", "minLength": 1 }
+      },
+      "example": {
+        "type": "SHELL_CLOSE",
+        "sessionId": "6f1c0f5e3d1b4e0c9a2b7d4e5f6a8b10"
+      }
+    }
+  },
+  "agentFrames": {
+    "HEARTBEAT": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "HEARTBEAT" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+    "SHELL_READY": {
+      "type": "object",
+      "required": ["type", "sessionId"],
+      "properties": {
+        "type": { "const": "SHELL_READY" },
+        "sessionId": { "type": "string", "minLength": 1 }
+      },
+      "example": {
+        "type": "SHELL_READY",
+        "sessionId": "6f1c0f5e3d1b4e0c9a2b7d4e5f6a8b10"
+      }
+    },
+    "SHELL_OUTPUT": {
+      "type": "object",
+      "required": ["type", "sessionId", "data"],
+      "properties": {
+        "type": { "const": "SHELL_OUTPUT" },
+        "sessionId": { "type": "string", "minLength": 1 },
+        "data": { "type": "string", "description": "Base64-encoded raw terminal bytes." }
+      },
+      "example": {
+        "type": "SHELL_OUTPUT",
+        "sessionId": "6f1c0f5e3d1b4e0c9a2b7d4e5f6a8b10",
+        "data": "cHJvbXB0Pg=="
+      }
+    },
+    "SHELL_END": {
+      "type": "object",
+      "required": ["type", "sessionId"],
+      "properties": {
+        "type": { "const": "SHELL_END" },
+        "sessionId": { "type": "string", "minLength": 1 }
+      },
+      "example": {
+        "type": "SHELL_END",
+        "sessionId": "6f1c0f5e3d1b4e0c9a2b7d4e5f6a8b10"
+      }
+    },
+    "BENCH_FAILED": {
+      "type": "object",
+      "required": ["type", "runId", "reason"],
+      "properties": {
+        "type": { "const": "BENCH_FAILED" },
+        "runId": { "type": "integer" },
+        "reason": { "type": "string" }
+      },
+      "example": {
+        "type": "BENCH_FAILED",
+        "runId": 12,
+        "reason": "agent_busy"
+      }
+    },
+    "SHELL_ERROR": {
+      "type": "object",
+      "required": ["type", "sessionId", "reason"],
+      "properties": {
+        "type": { "const": "SHELL_ERROR" },
+        "sessionId": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string" }
+      },
+      "example": {
+        "type": "SHELL_ERROR",
+        "sessionId": "6f1c0f5e3d1b4e0c9a2b7d4e5f6a8b10",
+        "reason": "agent_busy"
+      }
+    }
+  },
+  "operatorShell": {
+    "endpoint": "WS /ws/machines/{id}/shell",
+    "authentication": "Operator cookie session",
+    "browserFrames": {
+      "binary": "Raw terminal bytes to and from xterm.js.",
+      "text": "JSON object with an error string on failure; the control plane then closes the socket."
+    },
+    "constraints": [
+      "One active shell per machine.",
+      "The control plane sends SHELL_CLOSE to the agent when the operator closes the shell."
+    ]
+  },
+  "notes": [
+    "Presence is the active socket; heartbeats keep idle links observable.",
+    "The agent WebSocket machine_id query is deprecated and ignored; identity comes from the bearer token mapping.",
+    "Benchmark results are posted to POST /api/v1/telemetry with the same bearer token; include run_id from START_BENCH or null for connect-time inventory.",
+    "Shell frames are matched by sessionId; frames for unknown sessions are ignored.",
+    "Agents send BENCH_FAILED or SHELL_ERROR immediately when a bench or shell slot is busy; the control plane aborts the run correlated by runId or fails the operator shell correlated by sessionId."
+  ]
+}

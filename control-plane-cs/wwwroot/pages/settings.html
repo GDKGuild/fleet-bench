@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings · Fleet Bench</title>
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <script src="/static/js/panels.js" defer></script>
+  <script src="/static/js/api-client.js" defer></script>
+  <script src="/static/js/settings.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="rail-head">
+      <p class="rail-title">Navigation</p>
+      <button class="panel-toggle rail-toggle" type="button" title="Collapse navigation" aria-label="Collapse navigation" aria-expanded="true">&lt;</button>
+    </div>
+    <a href="/pages/dashboard.html" title="Dashboard"><span class="rail-label">Dashboard</span><span class="rail-short">Dash</span></a>
+    <a href="/pages/policy.html" title="Policy workspace"><span class="rail-label">Policy workspace</span><span class="rail-short">Policy</span></a>
+    <a href="/pages/servers.html" title="Servers"><span class="rail-label">Servers</span><span class="rail-short">Servers</span></a>
+    <a href="/pages/fileserver.html" title="Fileserver"><span class="rail-label">Fileserver</span><span class="rail-short">Files</span></a>
+    <a href="/pages/bench.html" title="Bench"><span class="rail-label">Bench</span><span class="rail-short">Bench</span></a>
+    <hr class="rail-divider">
+    <a href="/pages/settings.html" class="active" title="Settings"><span class="rail-label">Settings</span><span class="rail-short">Settings</span></a>
+    <a href="/pages/about.html" title="About"><span class="rail-label">About</span><span class="rail-short">About</span></a>
+    <div class="rail-handle" role="separator" aria-label="Resize navigation" aria-orientation="vertical" tabindex="0"></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <h1>Settings</h1>
+      <div class="user"><span id="operator">Loading…</span></div>
+    </div>
+
+    <section class="file-section">
+      <div class="section-head">
+        <h2>Operator session</h2>
+        <button type="button" id="signout" class="danger" disabled>Sign out</button>
+      </div>
+      <p class="card-line">Sign out ends the operator session for this browser. Sign in again on the Bench page.</p>
+    </section>
+
+    <section class="file-section">
+      <div class="section-head">
+        <h2>Ambient override</h2>
+        <span class="card-line" id="ambient-source">Loading…</span>
+      </div>
+      <div class="grid">
+        <label class="field"><span>Override temperature (C)</span><input type="number" id="ambient-input" step="0.1" min="-20" max="80" aria-describedby="ambient-note" disabled></label>
+        <div class="field"><span>Resolved ambient</span><span class="field-value tabular-nums" id="ambient-resolved">Loading…</span></div>
+      </div>
+      <p class="card-line" id="ambient-note">Loading…</p>
+      <div class="card-actions">
+        <button type="button" id="ambient-save" class="primary" disabled>Save override</button>
+        <button type="button" id="ambient-clear" class="danger" disabled>Clear override</button>
+      </div>
+    </section>
+
+    <section class="file-section">
+      <div class="section-head">
+        <h2>Saved layout</h2>
+        <span class="card-line tabular-nums" id="layout-count">Loading…</span>
+      </div>
+      <p class="card-line">Rail and inspector size and collapse state are stored in this browser. Resetting clears every fleet-bench key; defaults apply on the next page load.</p>
+      <button type="button" id="reset-layout" disabled>Reset layout</button>
+    </section>
+
+    <p class="error" id="status" role="status" aria-live="polite"></p>
+  </main>
+  <section class="inspector">
+    <div class="inspector-handle" role="separator" aria-label="Resize inspector" aria-orientation="horizontal" tabindex="0"></div>
+    <div class="inspector-head">
+      <button class="panel-toggle inspector-toggle" type="button" title="Collapse inspector" aria-label="Collapse inspector" aria-expanded="true">v</button>
+      <div class="inspector-title">Session details</div>
+    </div>
+    <div class="inspector-body">
+      <div class="field"><span>Operator</span><span class="field-value" id="session-operator">Loading…</span></div>
+      <div class="field"><span>Ambient source</span><span class="field-value" id="session-source">Loading…</span></div>
+      <div class="field"><span>Resolved ambient</span><span class="field-value tabular-nums" id="session-ambient">—</span></div>
+      <div class="field"><span>Saved layout keys</span><span class="field-value tabular-nums" id="session-layout">Loading…</span></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Replace the dev credentials/token set by run.bat before exposing this on a LAN.
+# Run `caddy trust` before browsing https://bench.local on this machine.
+https://bench.local {
+    tls internal
+    reverse_proxy 127.0.0.1:5100
+}

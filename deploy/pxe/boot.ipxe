@@ -1,0 +1,9 @@
+#!ipxe
+set server ${server:http://192.168.50.10:5100}
+set machine_id ${machine_id:REPLACE_WITH_MACHINE_ID}
+set kernel_path ${kernel_path:/pxe/vmlinuz}
+set initrd_path ${initrd_path:/pxe/initramfs.cpio.gz}
+
+kernel ${server}${kernel_path} console=ttyS0 ip=dhcp initrd=${initrd_path} fleet_bench.server=${server} fleet_bench.machine_id=${machine_id}
+initrd ${server}${initrd_path}
+boot

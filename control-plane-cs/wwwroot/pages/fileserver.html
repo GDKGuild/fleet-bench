@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fileserver · Fleet Bench</title>
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <script src="/static/js/panels.js" defer></script>
+  <script src="/static/js/api-client.js" defer></script>
+  <script src="/static/js/fileserver.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="rail-head">
+      <p class="rail-title">Navigation</p>
+      <button class="panel-toggle rail-toggle" type="button" title="Collapse navigation" aria-label="Collapse navigation" aria-expanded="true">&lt;</button>
+    </div>
+    <a href="/pages/dashboard.html" title="Dashboard"><span class="rail-label">Dashboard</span><span class="rail-short">Dash</span></a>
+    <a href="/pages/policy.html" title="Policy workspace"><span class="rail-label">Policy workspace</span><span class="rail-short">Policy</span></a>
+    <a href="/pages/servers.html" title="Servers"><span class="rail-label">Servers</span><span class="rail-short">Servers</span></a>
+    <a href="/pages/fileserver.html" class="active" title="Fileserver"><span class="rail-label">Fileserver</span><span class="rail-short">Files</span></a>
+    <a href="/pages/bench.html" title="Bench"><span class="rail-label">Bench</span><span class="rail-short">Bench</span></a>
+    <hr class="rail-divider">
+    <a href="/pages/settings.html" title="Settings"><span class="rail-label">Settings</span><span class="rail-short">Settings</span></a>
+    <a href="/pages/about.html" title="About"><span class="rail-label">About</span><span class="rail-short">About</span></a>
+    <div class="rail-handle" role="separator" aria-label="Resize navigation" aria-orientation="vertical" tabindex="0"></div>
+  </aside>
+  <main class="main">
+    <div class="topbar"><h1>Fileserver</h1></div>
+    <p class="error" id="error"></p>
+
+    <section class="file-section">
+      <div class="section-head">
+        <h2>PXE images</h2>
+        <button type="button" data-refresh="pxe">Refresh</button>
+      </div>
+      <div class="file-list" data-list="pxe"><p class="empty">Loading…</p></div>
+    </section>
+
+    <section class="file-section">
+      <div class="section-head">
+        <h2>BIOS payloads</h2>
+        <div class="upload-row">
+          <input type="file" id="bios-file" aria-label="BIOS payload file">
+          <button type="button" id="bios-upload" class="primary" disabled>Upload</button>
+          <button type="button" data-refresh="bios">Refresh</button>
+        </div>
+      </div>
+      <div class="file-list" data-list="bios"><p class="empty">Loading…</p></div>
+    </section>
+
+    <section class="file-section">
+      <div class="section-head">
+        <h2>Benchmark logs</h2>
+        <button type="button" data-refresh="logs">Refresh</button>
+      </div>
+      <div class="file-list" data-list="logs"><p class="empty">Loading…</p></div>
+    </section>
+  </main>
+  <section class="inspector">
+    <div class="inspector-handle" role="separator" aria-label="Resize inspector" aria-orientation="horizontal" tabindex="0"></div>
+    <div class="inspector-head">
+      <button class="panel-toggle inspector-toggle" type="button" title="Collapse inspector" aria-label="Collapse inspector" aria-expanded="true">v</button>
+      <div class="inspector-title">File details</div>
+    </div>
+    <div class="inspector-body">
+      <div class="field"><span>File</span><span class="field-value" id="detail-name">—</span></div>
+      <div class="field"><span>Kind</span><span class="field-value" id="detail-kind">—</span></div>
+      <div class="field"><span>Size</span><span class="field-value tabular-nums" id="detail-size">—</span></div>
+      <div class="field"><span>Modified</span><span class="field-value tabular-nums" id="detail-modified">—</span></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

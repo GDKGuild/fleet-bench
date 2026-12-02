@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Servers · Fleet Bench</title>
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <script src="/static/js/panels.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="rail-head">
+      <p class="rail-title">Navigation</p>
+      <button class="panel-toggle rail-toggle" type="button" title="Collapse navigation" aria-label="Collapse navigation" aria-expanded="true">&lt;</button>
+    </div>
+    <a href="/pages/dashboard.html" title="Dashboard"><span class="rail-label">Dashboard</span><span class="rail-short">Dash</span></a>
+    <a href="/pages/policy.html" title="Policy workspace"><span class="rail-label">Policy workspace</span><span class="rail-short">Policy</span></a>
+    <a href="/pages/servers.html" class="active" title="Servers"><span class="rail-label">Servers</span><span class="rail-short">Servers</span></a>
+    <a href="/pages/fileserver.html" title="Fileserver"><span class="rail-label">Fileserver</span><span class="rail-short">Files</span></a>
+    <a href="/pages/bench.html" title="Bench"><span class="rail-label">Bench</span><span class="rail-short">Bench</span></a>
+    <hr class="rail-divider">
+    <a href="/pages/settings.html" title="Settings"><span class="rail-label">Settings</span><span class="rail-short">Settings</span></a>
+    <a href="/pages/about.html" title="About"><span class="rail-label">About</span><span class="rail-short">About</span></a>
+    <div class="rail-handle" role="separator" aria-label="Resize navigation" aria-orientation="vertical" tabindex="0"></div>
+  </aside>
+  <main class="main">
+    <div class="topbar"><h1>Servers</h1></div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-model">Control plane</div>
+        <div class="card-id tabular-nums" id="cp-bind">Loading…</div>
+        <div class="card-line" id="cp-meta">ASP.NET Core · SQLite WAL</div>
+      </div>
+      <div class="card">
+        <div class="card-model">Discovery sidecar</div>
+        <div class="card-id" id="disc-state">Loading…</div>
+        <div class="card-line tabular-nums" id="disc-meta">CAP_NET_RAW ARP daemon</div>
+      </div>
+    </div>
+    <p class="error" id="error"></p>
+  </main>
+  <section class="inspector">
+    <div class="inspector-handle" role="separator" aria-label="Resize inspector" aria-orientation="horizontal" tabindex="0"></div>
+    <div class="inspector-head">
+      <button class="panel-toggle inspector-toggle" type="button" title="Collapse inspector" aria-label="Collapse inspector" aria-expanded="true">v</button>
+      <div class="inspector-title">Infrastructure details</div>
+    </div>
+    <div class="inspector-body">
+      <div class="field"><span>Database</span><span class="field-value" id="cp-db">—</span></div>
+      <div class="field"><span>Discovery socket</span><span class="field-value" id="disc-socket">—</span></div>
+      <div class="field"><span>Agent socket</span><span class="field-value">/ws/agent</span></div>
+      <div class="field"><span>Fleet events</span><span class="field-value">/ws/fleet/events</span></div>
+    </div>
+  </section>
+</div>
+<script src="/static/js/api-client.js"></script>
+<script>
+  const errorEl = document.getElementById('error');
+  window.fleetApi.request('/api/servers/status')
+    .then(data => {
+      document.getElementById('cp-bind').textContent = data.controlPlane.bindUrl;
+      document.getElementById('cp-meta').textContent = `ASP.NET Core · ${data.controlPlane.activeAgents} active agent(s)`;
+      document.getElementById('cp-db').textContent = data.controlPlane.dbPath;
+      const d = data.discovery;
+      document.getElementById('disc-state').textContent = d.clientConnected
+        ? 'Connected'
+        : d.isListening
+          ? 'Listening (waiting for sidecar)'
+          : 'Stopped';
+      document.getElementById('disc-meta').textContent = `${d.eventsIngested} event(s) ingested`;
+      document.getElementById('disc-socket').textContent = d.socketPath || '—';
+    })
+    .catch(error => {
+      errorEl.textContent = error.status === 401 ? error.message : 'Unable to load server status.';
+    });
+</script>
+</body>
+</html>

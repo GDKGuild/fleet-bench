@@ -1,0 +1,23 @@
+[Unit]
+Description=Fleet Bench ARP Discovery Sidecar
+After=network-online.target fleet-bench.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fleet-bench
+Group=fleet-bench
+EnvironmentFile=/etc/fleet-bench/discovery.env
+ExecStart=/opt/fleet-bench/discovery-sidecar --iface ${FLEET_BENCH_DISCOVERY_IFACE} --subnet ${FLEET_BENCH_DISCOVERY_SUBNET} --socket /run/fleet-bench/discovery.sock
+Restart=on-failure
+RestartSec=5
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/run/fleet-bench
+
+[Install]
+WantedBy=multi-user.target

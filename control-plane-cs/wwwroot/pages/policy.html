@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Policy workspace · Fleet Bench</title>
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <script src="/static/js/panels.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="rail-head">
+      <p class="rail-title">Navigation</p>
+      <button class="panel-toggle rail-toggle" type="button" title="Collapse navigation" aria-label="Collapse navigation" aria-expanded="true">&lt;</button>
+    </div>
+    <a href="/pages/dashboard.html" title="Dashboard"><span class="rail-label">Dashboard</span><span class="rail-short">Dash</span></a>
+    <a href="/pages/policy.html" class="active" title="Policy workspace"><span class="rail-label">Policy workspace</span><span class="rail-short">Policy</span></a>
+    <a href="/pages/servers.html" title="Servers"><span class="rail-label">Servers</span><span class="rail-short">Servers</span></a>
+    <a href="/pages/fileserver.html" title="Fileserver"><span class="rail-label">Fileserver</span><span class="rail-short">Files</span></a>
+    <a href="/pages/bench.html" title="Bench"><span class="rail-label">Bench</span><span class="rail-short">Bench</span></a>
+    <hr class="rail-divider">
+    <a href="/pages/settings.html" title="Settings"><span class="rail-label">Settings</span><span class="rail-short">Settings</span></a>
+    <a href="/pages/about.html" title="About"><span class="rail-label">About</span><span class="rail-short">About</span></a>
+    <div class="rail-handle" role="separator" aria-label="Resize navigation" aria-orientation="vertical" tabindex="0"></div>
+  </aside>
+  <main class="main">
+    <div class="topbar"><h1>Policy workspace</h1></div>
+    <form id="policy" class="grid">
+      <label class="field"><span>Max temp margin (C)</span><input type="number" step="0.1" name="maxTempMarginC"></label>
+      <label class="field"><span>Capacity ceiling margin (C)</span><input type="number" step="0.1" name="capacityCeilingMarginC"></label>
+      <label class="field"><span>Min W_cap / TDP ratio</span><input type="number" step="0.01" name="minCoolerTdpRatio"></label>
+      <label class="field"><span>Poll interval (sec)</span><input type="number" name="pollIntervalSec"></label>
+      <label class="field"><span>Bench duration (sec)</span><input type="number" name="benchDurationSec"></label>
+      <label class="field"><span>Steady window (sec)</span><input type="number" name="steadyWindowSec"></label>
+      <label class="field"><span>Shop ambient override (C)</span><input type="number" step="0.1" id="ambient"><span id="ambient-source"></span></label>
+      <label class="field"><span>Allow sellable without RAPL</span><input type="checkbox" name="allowSellableWithoutRapl"></label>
+      <label class="field"><span>Auto-protect on sellable</span><input type="checkbox" name="autoProtectOnSellable"></label>
+      <div><button class="primary" type="submit">Save policy</button></div>
+    </form>
+    <p class="error" id="error"></p>
+  </main>
+  <section class="inspector">
+    <div class="inspector-handle" role="separator" aria-label="Resize inspector" aria-orientation="horizontal" tabindex="0"></div>
+    <div class="inspector-head">
+      <button class="panel-toggle inspector-toggle" type="button" title="Collapse inspector" aria-label="Collapse inspector" aria-expanded="true">v</button>
+      <div class="inspector-title">Policy details</div>
+    </div>
+    <div class="inspector-body">
+      <div class="field"><span>Active policy</span><span class="field-value" id="policy-name">—</span></div>
+      <div class="field"><span>Poll cadence</span><span class="field-value tabular-nums" id="poll-cadence">—</span></div>
+    </div>
+  </section>
+</div>
+<script src="/static/js/api-client.js"></script>
+<script>
+  const form = document.getElementById('policy');
+  const error = document.getElementById('error');
+  const ambientInput = document.getElementById('ambient');
+  const ambientSource = document.getElementById('ambient-source');
+  let policy = null;
+  let loadState = 'loading';
+  let loadError = '';
+  const ambientLabels = {
+    usb_sensor: 'USB sensor',
+    manual_override: 'Manual override',
+    default_fallback: 'Default fallback',
+  };
+
+  const showAmbient = ambient => {
+    ambientInput.value = ambient.source === 'manual_override' ? ambient.tempC : '';
+    ambientSource.textContent = `Ambient source: ${ambientLabels[ambient.source] || ambient.source} · Resolved ${ambient.tempC} C`;
+  };
+
+  const loadPolicy = () => {
+    loadState = 'loading';
+    loadError = '';
+    error.textContent = '';
+    return Promise.all([
+      window.fleetApi.request('/api/antiforgery'),
+      window.fleetApi.request('/api/policy'),
+      window.fleetApi.request('/api/settings/ambient'),
+    ]).then(([token, loaded, ambient]) => {
+      window.fleetApi.xsrf = token.token;
+      policy = loaded;
+      for (const key of Object.keys(loaded)) {
+        const field = form.elements[key];
+        if (!field) continue;
+        if (field.type === 'checkbox') field.checked = loaded[key];
+        else field.value = loaded[key];
+      }
+      showAmbient(ambient);
+      document.getElementById('policy-name').textContent = loaded.name || '—';
+      document.getElementById('poll-cadence').textContent = `${loaded.pollIntervalSec} sec`;
+      loadState = 'ready';
+    }).catch(caught => {
+      policy = null;
+      loadState = 'error';
+      loadError = caught.message || 'Unable to load policy.';
+      error.style.color = 'var(--red)';
+      error.textContent = `${loadError} `;
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = 'Retry';
+      retry.addEventListener('click', loadPolicy);
+      error.appendChild(retry);
+    });
+  };
+
+  loadPolicy();
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (loadState === 'loading') {
+      error.style.color = 'var(--amber)';
+      error.textContent = 'Policy is still loading.';
+      return;
+    }
+    if (loadState === 'error') {
+      error.style.color = 'var(--red)';
+      error.textContent = `${loadError} Reload the page.`;
+      return;
+    }
+    error.textContent = '';
+    const raw = ambientInput.value.trim();
+    const tempC = raw === '' ? null : Number(raw);
+    if (tempC !== null && (!Number.isFinite(tempC) || tempC < -20 || tempC > 80)) {
+      error.style.color = 'var(--red)';
+      error.textContent = 'Ambient override must be blank or between -20 and 80 C.';
+      return;
+    }
+    const updated = { ...policy };
+    for (const key of Object.keys(updated)) {
+      const field = form.elements[key];
+      if (!field) continue;
+      updated[key] = field.type === 'checkbox' ? field.checked : Number(field.value);
+    }
+    updated.name = policy.name;
+    updated.isActive = policy.isActive;
+    try {
+      policy = await window.fleetApi.request('/api/policy', { method: 'PUT', body: updated });
+      const savedAmbient = await window.fleetApi.request('/api/settings/ambient', {
+        method: 'PUT',
+        body: { tempC },
+      });
+      showAmbient(savedAmbient);
+      document.getElementById('policy-name').textContent = policy.name;
+      document.getElementById('poll-cadence').textContent = `${policy.pollIntervalSec} sec`;
+      error.style.color = 'var(--green)';
+      error.textContent = 'Saved.';
+    } catch (caught) {
+      error.style.color = 'var(--red)';
+      error.textContent = caught.message;
+    }
+  });
+</script>
+</body>
+</html>
